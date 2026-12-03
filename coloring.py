@@ -1,0 +1,209 @@
+"""Перефарбування графа: кожна вершина має змінити колір (0, 1, 2),
+а кінці кожного ребра мають бути різного кольору.
+
+Спільний інтерфейс усіх алгоритмів:
+    algo(n, adj, colors) -> (result | None, calls)
+
+    n      - кількість вершин (вершини 0..n-1)
+    adj    - список списків сусідів, adj[v] = [u1, u2, ...]
+    colors - початкові кольори, colors[v] in {0, 1, 2}
+    result - нові кольори або None, якщо розфарбування неможливе
+    calls  - лічильник викликів solve (для порівняння алгоритмів)
+"""
+import sys
+from collections import deque
+
+
+# ---------------------------------------------------------------- ГОТОВО
+def bfs_components(n: int, adj: list[list[int]]) -> list[list[int]]:
+    """Компоненти зв'язності; кожна компонента - вершини в порядку BFS.
+
+    >>> bfs_components(4, [[1], [0], [3], [2]])
+    [[0, 1], [2, 3]]
+    >>> bfs_components(0, [])
+    []
+    """
+    seen = [False] * n
+    components = []
+    for s in range(n):
+        if seen[s]:
+            continue
+        seen[s] = True
+        order, q = [], deque([s])
+        while q:
+            v = q.popleft()
+            order.append(v)
+            for u in adj[v]:
+                if not seen[u]:
+                    seen[u] = True
+                    q.append(u)
+        components.append(order)
+    return components
+
+
+def backtracking(
+    n: int, adj: list[list[int]], colors: list[int]
+) -> tuple[list[int] | None, int]:
+    """Бектрекінг + forward checking + компоненти зв'язності.
+
+    >>> backtracking(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])[0] is None
+    True
+    >>> backtracking(2, [[0]], [0, 1])[0] is None   # петля
+    True
+    >>> backtracking(0, [], [])[0]
+    []
+    >>> backtracking(2, [[1], [0]], [0, 0])[0] in ([1, 2], [2, 1])
+    True
+
+    Forward checking відсікає обидві гілки до виклику solve для третьої вершини.
+    >>> backtracking(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])
+    (None, 3)
+
+    Після невдалого вибору кольору 0 для вершини 1 відкат повертає
+    колір 0 у список дозволених для вершини 2.
+    >>> backtracking(3, [[1, 2], [0, 2], [0, 1]], [0, 1, 2])[0]
+    [1, 2, 0]
+
+    solve завершує першу компоненту, але друга компонента не має розв’язку.
+    >>> backtracking(4, [[], [2, 3], [1, 3], [1, 2]], [0, 0, 0, 0])[0] is None
+    True
+    """
+    # Петля v-v: кінці завжди одного кольору, розв'язку немає.
+    for v in range(n):
+        if v in adj[v]:
+            return None, 0
+
+    # Глибина рекурсії = розмір компоненти, тож піднімаємо ліміт лише
+    # настільки, наскільки треба (10**6 може обвалити інтерпретатор).
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), n + 100))
+
+    avail = [[c for c in range(3) if c != colors[v]] for v in range(n)]
+    result = [-1] * n
+    calls = 0
+
+    def remove_from_neighbors(v: int, c: int, changes: list[tuple[int, int]]) -> bool:
+        """Forward checking: прибрати c у ще не пофарбованих сусідів.
+        Усі зміни пишемо в changes. False, якщо в когось не лишилось кольорів."""
+        for u in adj[v]:
+            if result[u] == -1 and c in avail[u]:
+                avail[u].remove(c)
+                changes.append((u, c))
+                if not avail[u]:
+                    return False
+        return True
+
+    def undo(changes: list[tuple[int, int]]) -> None:
+        """Повернути вилучені кольори, зберігаючи порядок за зростанням
+        (щоб результати були відтворюваними)."""
+        for u, c in reversed(changes):
+            avail[u].append(c)
+            avail[u].sort()
+
+    def solve(order: list[int], i: int) -> bool:
+        nonlocal calls
+        calls += 1
+        if i == len(order):
+            return True
+        v = order[i]
+        for c in list(avail[v]):
+            result[v] = c
+            changes = []
+            if remove_from_neighbors(v, c, changes) and solve(order, i + 1):
+                return True
+            undo(changes)
+            result[v] = -1          # відкат кольору вершини
+        return False
+
+    for order in bfs_components(n, adj):
+        if not solve(order, 0):
+            return None, calls
+    return result, calls
+
+
+# ------------------------------------------------- СКЕЛЕТ (решта проєкту)
+def is_valid(
+    colors: list[int],
+    result: list[int] | tuple[int, ...] | None,
+    edges: list[tuple[int, int]],
+) -> bool:
+    """Повертає True, якщо result є правильним перефарбуванням графа.
+
+    colors містить початкові кольори, edges — пари індексів вершин від 0.
+    result — список або кортеж нових кольорів (цілі 0, 1, 2) або None.
+
+    >>> is_valid([0, 0], [1, 2], [(0, 1)])
+    True
+    >>> is_valid([0, 0], [0, 2], [(0, 1)])   # вершина 0 не змінила колір
+    False
+    >>> is_valid([0, 0], [1, 1], [(0, 1)])   # обидві змінили колір, але він однаковий
+    False
+    >>> is_valid([0], [3], [])               # колір поза палітрою
+    False
+    >>> is_valid([0, 1], [2], [])            # бракує кольору другої вершини
+    False
+    >>> is_valid([0], [1], [(0, 0)])         # петля
+    False
+    >>> is_valid([0], None, [])
+    False
+    """
+    if not isinstance(result, (list, tuple)) or len(result) != len(colors):
+        return False
+
+    for old_color, new_color in zip(colors, result):
+        if not isinstance(new_color, int) or isinstance(new_color, bool):
+            return False
+        if new_color not in (0, 1, 2) or new_color == old_color:
+            return False
+
+    for u, v in edges:
+        if result[u] == result[v]:
+            return False
+    return True
+
+
+def greedy(
+    n: int, adj: list[list[int]], colors: list[int]
+) -> tuple[list[int] | None, int]:
+    """Жадібний (Людина 1). Без повернень.
+
+    Ідея: йти в порядку BFS, брати перший дозволений колір (не початковий і
+    не колір уже пофарбованого сусіда). Якщо такого немає - повернути
+    (None, calls). Може помилково сказати "неможливо", коли розв'язок є.
+
+    >>> greedy(2, [[1], [0]], [0, 0])[0] in ([1, 2], [2, 1])  # doctest: +SKIP
+    True
+    >>> greedy(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])[0] is None  # doctest: +SKIP
+    True
+    """
+    # TODO
+    raise NotImplementedError
+
+
+def brute_force(
+    n: int, adj: list[list[int]], colors: list[int]
+) -> tuple[list[int] | None, int]:
+    """Повний перебір (Людина 1): 2^n комбінацій (по 2 варіанти на вершину).
+
+    Ідея: itertools.product по спискам дозволених кольорів, на кожну
+    комбінацію - перевірка всіх ребер; calls = кількість перевірених
+    комбінацій. Практично до n ~ 20.
+
+    >>> brute_force(2, [[1], [0]], [0, 0])[0] in ([1, 2], [2, 1])  # doctest: +SKIP
+    True
+    >>> brute_force(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])[0] is None  # doctest: +SKIP
+    True
+    """
+    # TODO
+    raise NotImplementedError
+
+
+ALGORITHMS = {
+    "backtracking": backtracking,
+    "greedy": greedy,
+    "brute": brute_force,
+}
+
+
+if __name__ == "__main__":
+    import doctest
+    doctest.testmod(verbose=False)
