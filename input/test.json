@@ -1,12 +1,17 @@
 {
-  "vertices": {
-    "A": "red",
-    "B": "green",
-    "C": "blue"
-  },
+  "vertices": [
+    "a",
+    "b",
+    "c" 
+  ],
   "edges": [
-    ["A", "B"],
-    ["B", "C"],
-    ["A", "C"]
+    ["a", "b"],
+    ["b", "c"],
+    ["a", "c"]
+  ],
+  "colors": [
+    "red",
+    "green",
+    "blue"
   ]
 }
