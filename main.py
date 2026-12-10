@@ -1,10 +1,20 @@
 from input.reading_file import reading_file, get_choice
 from coloring import backtracking, greedy, brute_force, is_valid
+import argparse
+
+
+COLOR_TO_DIGIT = {"red": 0, "green": 1, "blue": 2}
+DIGIT_TO_COLOR = {0: "red", 1: "green", 2: "blue"}
+
+
 
 def menu():
-    vertices, edges = reading_file()
+    color_to_digits_list = []
+    vertices, edges, colors = reading_file()
     choice_name = get_choice()
-    return vertices, edges, choice_name
+    for color in colors:
+        color_to_digits_list.append(COLOR_TO_DIGIT[color])
+    return vertices, edges, color_to_digits_list, choice_name
 
 def create_vertex_index(vertices):
     vertex_index = {}
@@ -32,7 +42,7 @@ def create_adj(all_edges, n):
 
 
 def main():
-    vertices, edges, choice_name = menu()
+    vertices, edges, colors, choice_name = menu()
 
     n = len(vertices)
 
@@ -44,6 +54,7 @@ def main():
     print("Кількість вершин:", n)
     print("Індекси вершин:", vertex_index)
     print("Ребра:", edge_index)
+    print("Кольори:", colors)
     print("Список суміжності:", adj)
     print("Обраний режим:", choice_name)
 
