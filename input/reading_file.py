@@ -4,7 +4,7 @@ print("РОЗФАРБУВАННЯ ГРАФУ")
 print("*"*20)
 print("ДОСТУПНІ РЕЖИМИ")
 print()
-print("1. color\n2. check\n3. type\n4. visualize\n5. animate")
+print("1. color\n2. check\n3. visualize\n4. animate")
 print("="*20)
 
 
@@ -30,7 +30,7 @@ def reading_file():
 
 
 def get_choice():
-    modes = {1: "color", 2: "check", 3: "type", 4: "visualize", 5: "animate"}
+    modes = {1: "color", 2: "check", 3: "visualize", 4: "animate"}
     choices = ["1", "2", "3", "4", "5"]
     while True:
         choice = input(">>> Введіть режим (1-5): ")
