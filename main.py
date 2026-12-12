@@ -1,52 +1,72 @@
-from input.reading_file import reading_file, get_choice
-from coloring import backtracking, greedy, brute_force, is_valid
+from input.reading_file import reading_file
+from coloring import is_valid, ALGORITHMS
+from animation import animate_coloring
+from input.graph import prepare_graph, draw_graph, DIGIT_TO_COLOR
+import argparse
+import matplotlib.pyplot as plt
 
-def menu():
-    vertices, edges = reading_file()
-    choice_name = get_choice()
-    return vertices, edges, choice_name
+def print_banner():
 
-def create_vertex_index(vertices):
-    vertex_index = {}
-    for index, vertex in enumerate(vertices):
-        vertex_index[vertex] = index
-    return vertex_index
+    print("="*20)
+    print("РОЗФАРБУВАННЯ ГРАФУ")
+    print("*"*20)
+    print("ДОСТУПНІ РЕЖИМИ")
+    print()
+    print(" 1. color\n2. check\n3. visualize\n4. animate")
+    print("="*20)
 
-def create_edges_index(edges, vertex_index):
+def menu(path):
 
-    all_edges = []
-    for edge in edges:
-        current_edge = []
-        for vertex in edge:
-            current_edge.append(vertex_index[vertex])
-        all_edges.append(current_edge)
-    return all_edges
+    vertices, edges, colors_names = reading_file(path) 
 
-
-def create_adj(all_edges, n):
-    adj = [[] for _ in range(n)]
-    for first, second in all_edges:
-        adj[first].append(second)
-        adj[second].append(first)
-    return adj
+    return vertices, edges, colors_names
 
 
 def main():
-    vertices, edges, choice_name = menu()
+    print_banner()
+    
+    parser = argparse.ArgumentParser()
+    parser.add_argument("path")
+    parser.add_argument("--mode", default="color", choices=["color", "check", "visualize", "animate"])
+    parser.add_argument("--algo", default="backtracking", choices=ALGORITHMS)
+    args = parser.parse_args()
 
-    n = len(vertices)
+    vertices, edges, colors_names = menu(args.path)
 
-    vertex_index = create_vertex_index(vertices)
-    edge_index = create_edges_index(edges, vertex_index)
-    adj = create_adj(edge_index, n)
+
+    try:
+        vertex_ids, adj, indexed_edges, colors= prepare_graph(vertices, edges, colors_names)
+    except ValueError as error:
+        print("Помилка:", error)
+        return
+    n = len(vertex_ids)
+
 
 
     print("Кількість вершин:", n)
-    print("Індекси вершин:", vertex_index)
-    print("Ребра:", edge_index)
-    print("Список суміжності:", adj)
-    print("Обраний режим:", choice_name)
+    print("Початкові кольори:", colors_names)
 
+    if args.mode == "color":
+        try:
+            result, calls = ALGORITHMS[args.algo](n, adj, colors)
+        except NotImplementedError:
+            print("Алгоритм ще не реалізований")
+            return
+
+        if result is None:
+            print("Розфарбування неможливе")
+        else:
+            result_with_named_colors = []
+            for digit in result:
+                result_with_named_colors.append(DIGIT_TO_COLOR[digit])
+            validation = is_valid(colors, result, indexed_edges)
+            if validation:
+                print("Можливість розфарбування перевірено ✓")
+            else:
+                print("Помилка: алгоритм повернув некоректне розфарбування")
+            print("Кольори:", result_with_named_colors)
+    else:
+        print("Режим ще не реалізован")
 
 
 if __name__ == "__main__":
