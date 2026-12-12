@@ -15,13 +15,10 @@ DIGIT_TO_COLOR = {
 def validate_vertex_id(vertex_id):
     if isinstance(vertex_id, bool):
         raise ValueError("ID вершини не може бути логічним значенням.")
-
     if not isinstance(vertex_id, (int, str)):
         raise ValueError(f"Некоректний ID вершини: {vertex_id}.")
-
     if isinstance(vertex_id, str) and not vertex_id.strip():
         raise ValueError("ID вершини не може бути порожнім.")
-
     return vertex_id
 
 
@@ -30,7 +27,6 @@ def build_graph(vertices, edges):
 
     if not isinstance(vertices, list):
         raise ValueError("Список вершин має бути списком.")
-
     if not isinstance(edges, list):
         raise ValueError("Список ребер має бути списком.")
 
@@ -38,10 +34,8 @@ def build_graph(vertices, edges):
     id_to_index = {}
     for vertex in vertices:
         vertex_id = validate_vertex_id(vertex)
-
         if vertex_id in id_to_index:
             raise ValueError(f"Повторюється ID вершини: {vertex_id}.")
-
         id_to_index[vertex_id] = len(vertex_ids)
         vertex_ids.append(vertex_id)
 
@@ -55,66 +49,58 @@ def build_graph(vertices, edges):
 
         if not isinstance(edge, (list, tuple)) or len(edge) != 2:
             raise ValueError(f"Некоректне ребро: {edge}.")
-
         u_id = validate_vertex_id(edge[0])
         v_id = validate_vertex_id(edge[1])
-
         if u_id not in id_to_index or v_id not in id_to_index:
             raise ValueError(f"Ребро {edge} містить невідому вершину.")
-
         u = id_to_index[u_id]
         v = id_to_index[v_id]
         edge_key = (min(u, v), max(u, v))
-
         if edge_key in seen_edges:
-            raise ValueError(f"Повторюється ребро: {edge}.")
-
+            continue
         seen_edges.add(edge_key)
-
         adj[u].append(v)
-
         if u != v:
             adj[v].append(u)
-
         indexed_edges.append((u, v))
-
     return vertex_ids, adj, indexed_edges
 
 
 def convert_colors(color_names):
-    """Перетворює назви початкових кольорів на числа 0, 1, 2."""
-
     if not isinstance(color_names, list):
         raise ValueError("Початкові кольори мають бути списком.")
-
     colors = []
-
     for color in color_names:
-
         if not isinstance(color, str):
             raise ValueError("Назва кольору має бути рядком.")
-
         color = color.strip().lower()
-
         if color not in COLOR_TO_DIGIT:
             raise ValueError(f"Невідомий колір: {color}.")
 
         colors.append(COLOR_TO_DIGIT[color])
 
     return colors
+def prepare_graph(vertices, edges, color_names):
+    vertex_ids, adj, indexed_edges = build_graph(vertices, edges)
+    colors = convert_colors(color_names)
+    if len(colors) != len(vertex_ids):
+        raise ValueError(
+            "Кількість кольорів має відповідати кількості вершин."
+        )
+    return vertex_ids, adj, indexed_edges, colors
 
 
 def draw_graph(vertex_ids, edges, colors,
                title="Початковий граф",
                save_path=None, show=True):
-    """Візуалізує граф із заданими кольорами вершин."""
+    """
+    Візуалізує граф із початковими кольорами вершин.
+    """
 
     if len(vertex_ids) != len(colors):
         raise ValueError("Кількість кольорів має відповідати кількості вершин.")
-
     graph = nx.Graph()
     graph.add_nodes_from(vertex_ids)
-
     for u, v in edges:
         if not (0 <= u < len(vertex_ids) and 0 <= v < len(vertex_ids)):
             raise ValueError("Ребро містить некоректний індекс вершини.")
