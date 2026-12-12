@@ -2,8 +2,11 @@ from input.reading_file import reading_file
 from coloring import is_valid, ALGORITHMS, backtracking
 from animation import animate_coloring
 from input.graph import prepare_graph, draw_graph, DIGIT_TO_COLOR
+
+
 import argparse
 import matplotlib.pyplot as plt
+
 
 def print_banner():
     print("="*20)
@@ -14,10 +17,9 @@ def print_banner():
     print("1. color\n2. check\n3. visualize\n4. animate")
     print("="*20)
 
+
 def menu(path):
-
     vertices, edges, colors_names = reading_file(path) 
-
     return vertices, edges, colors_names
 
 
@@ -43,6 +45,8 @@ def print_colors(title, vertex_ids, colors_names):
     print(title)
     for vertex, color in zip(vertex_ids, colors_names):
         print(f"{vertex} -> {color}")
+
+
 def main():
     print_banner()
     
@@ -50,18 +54,18 @@ def main():
     parser.add_argument("path")
     parser.add_argument("--mode", default="color", choices=["color", "check", "visualize", "animate"])
     parser.add_argument("--algo", default="backtracking", choices=ALGORITHMS)
-
     args = parser.parse_args()
 
     vertices, edges, colors_names = menu(args.path)
-
 
     try:
         vertex_ids, adj, indexed_edges, colors= prepare_graph(vertices, edges, colors_names)
     except ValueError as error:
         print("Помилка:", error)
         return
+
     n = len(vertex_ids)
+
     start_colors = []
     for color in colors:
         start_colors.append(DIGIT_TO_COLOR[color])
@@ -83,6 +87,7 @@ def main():
         plt.show()
     elif args.mode == "visualize":
         result, calls = ALGORITHMS[args.algo](n, adj, colors)
+
         print_result(result, colors, indexed_edges, vertex_ids, args.algo)
         print("Кількість кроків:", calls)
         draw_graph(vertex_ids, indexed_edges, colors, title="До перефарбування")
@@ -100,7 +105,6 @@ def main():
             print("Початкове розфарбування неправильне ✗")
             for u, v in bad_edges:
                 print(f"{vertex_ids[u]} - {vertex_ids[v]}: обидві {DIGIT_TO_COLOR[colors[u]]}")
-
 
 
 if __name__ == "__main__":
