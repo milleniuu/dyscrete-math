@@ -10,6 +10,7 @@
     result - нові кольори або None, якщо розфарбування неможливе
     calls  - лічильник викликів solve (для порівняння алгоритмів)
 """
+import itertools
 import sys
 from collections import deque
 
@@ -42,7 +43,8 @@ def bfs_components(n: int, adj: list[list[int]]) -> list[list[int]]:
 
 
 def backtracking(
-    n: int, adj: list[list[int]], colors: list[int]
+    n: int, adj: list[list[int]], colors: list[int], *,
+    frames: list[list[int]] | None = None,
 ) -> tuple[list[int] | None, int]:
     """Бектрекінг + forward checking + компоненти зв'язності.
 
@@ -79,6 +81,8 @@ def backtracking(
 
     avail = [[c for c in range(3) if c != colors[v]] for v in range(n)]
     result = [-1] * n
+    if frames is not None:
+        frames.append(result.copy())
     calls = 0
 
     def remove_from_neighbors(v: int, c: int, changes: list[tuple[int, int]]) -> bool:
@@ -107,11 +111,15 @@ def backtracking(
         v = order[i]
         for c in list(avail[v]):
             result[v] = c
+            if frames is not None:
+                frames.append(result.copy())
             changes = []
             if remove_from_neighbors(v, c, changes) and solve(order, i + 1):
                 return True
             undo(changes)
             result[v] = -1          # відкат кольору вершини
+            if frames is not None:
+                frames.append(result.copy())
         return False
 
     for order in bfs_components(n, adj):
@@ -120,7 +128,7 @@ def backtracking(
     return result, calls
 
 
-# ------------------------------------------------- СКЕЛЕТ (решта проєкту)
+# ------------------------------------------------- Людина 4 / Людина 1
 def is_valid(
     colors: list[int],
     result: list[int] | tuple[int, ...] | None,
@@ -170,13 +178,42 @@ def greedy(
     не колір уже пофарбованого сусіда). Якщо такого немає - повернути
     (None, calls). Може помилково сказати "неможливо", коли розв'язок є.
 
-    >>> greedy(2, [[1], [0]], [0, 0])[0] in ([1, 2], [2, 1])  # doctest: +SKIP
+    >>> greedy(2, [[1], [0]], [0, 0])[0] in ([1, 2], [2, 1])
     True
-    >>> greedy(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])[0] is None  # doctest: +SKIP
+    >>> greedy(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])[0] is None
     True
+    >>> greedy(0, [], [])
+    ([], 0)
+    >>> greedy(2, [[0]], [0, 1])[0] is None   # петля
+    True
+
+    Помилка жадібного: трикутник з кольорами [0, 1, 2]. Жадібний бере
+    0 -> 1, 1 -> 0, і для вершини 2 лишається тільки колір 2 - її
+    початковий. Але розв'язок [1, 2, 0] існує (його знаходить бектрекінг).
+    >>> triangle = [[1, 2], [0, 2], [0, 1]]
+    >>> greedy(3, triangle, [0, 1, 2])
+    (None, 3)
+    >>> backtracking(3, triangle, [0, 1, 2])[0]
+    [1, 2, 0]
     """
-    # TODO
-    raise NotImplementedError
+    # Петля v-v: кінці завжди одного кольору, розв'язку немає.
+    for v in range(n):
+        if v in adj[v]:
+            return None, 0
+
+    result = [-1] * n
+    calls = 0
+    for order in bfs_components(n, adj):
+        for v in order:
+            calls += 1
+            used = {result[u] for u in adj[v]}   # кольори пофарбованих сусідів
+            for c in range(3):
+                if c != colors[v] and c not in used:
+                    result[v] = c
+                    break
+            else:                                 # жодного кольору - здаємось
+                return None, calls
+    return result, calls
 
 
 def brute_force(
@@ -188,13 +225,32 @@ def brute_force(
     комбінацію - перевірка всіх ребер; calls = кількість перевірених
     комбінацій. Практично до n ~ 20.
 
-    >>> brute_force(2, [[1], [0]], [0, 0])[0] in ([1, 2], [2, 1])  # doctest: +SKIP
+    >>> brute_force(2, [[1], [0]], [0, 0])[0] in ([1, 2], [2, 1])
     True
-    >>> brute_force(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])[0] is None  # doctest: +SKIP
+    >>> brute_force(3, [[1, 2], [0, 2], [0, 1]], [0, 0, 0])
+    (None, 8)
+    >>> brute_force(0, [], [])
+    ([], 1)
+    >>> brute_force(2, [[0]], [0, 1])[0] is None   # петля
     True
+    >>> brute_force(4, [[1, 2], [0, 2], [0, 1, 3], [2]], [2, 0, 0, 1])[0]
+    [0, 1, 2, 0]
     """
-    # TODO
-    raise NotImplementedError
+    # Петля v-v: кінці завжди одного кольору, розв'язку немає.
+    for v in range(n):
+        if v in adj[v]:
+            return None, 0
+
+    # Кожне неорієнтоване ребро беремо один раз (u < v).
+    edges = [(u, v) for u in range(n) for v in adj[u] if u < v]
+    options = [[c for c in range(3) if c != colors[v]] for v in range(n)]
+
+    calls = 0
+    for combo in itertools.product(*options):
+        calls += 1
+        if all(combo[u] != combo[v] for u, v in edges):
+            return list(combo), calls
+    return None, calls
 
 
 ALGORITHMS = {

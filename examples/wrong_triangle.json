@@ -1,5 +1,13 @@
+<<<<<<< HEAD
 {
     "vertices": ["a", "b", "c"],
     "edges": [["a", "b"], ["b", "c"], ["c", "a"]],
     "colors": ["red", "red", "red"]
 }
+=======
+{
+    "vertices": ["a", "b", "c"],
+    "edges": [["a", "b"], ["b", "c"], ["c", "a"]],
+    "colors": ["red", "red", "red"]
+}
+>>>>>>> 84708c8a97b43e8a33783b9c92f864fc328618c0

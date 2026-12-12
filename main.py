@@ -22,6 +22,7 @@ def menu(path):
     return vertices, edges, colors_names
 
 
+
 def main():
     print_banner()
     
