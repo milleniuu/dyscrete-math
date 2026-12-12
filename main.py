@@ -1,18 +1,17 @@
 from input.reading_file import reading_file
-from coloring import is_valid, ALGORITHMS
+from coloring import is_valid, ALGORITHMS, backtracking
 from animation import animate_coloring
 from input.graph import prepare_graph, draw_graph, DIGIT_TO_COLOR
 import argparse
 import matplotlib.pyplot as plt
 
 def print_banner():
-
     print("="*20)
     print("РОЗФАРБУВАННЯ ГРАФУ")
     print("*"*20)
     print("ДОСТУПНІ РЕЖИМИ")
     print()
-    print(" 1. color\n2. check\n3. visualize\n4. animate")
+    print("1. color\n2. check\n3. visualize\n4. animate")
     print("="*20)
 
 def menu(path):
@@ -22,7 +21,28 @@ def menu(path):
     return vertices, edges, colors_names
 
 
+def print_result(result, colors, indexed_edges, vertex_ids, algo):
+    if result is None:
+        if algo == "greedy":
+            print("Жадібний алгоритм не знайшов розв'язку")
+        else:
+            print("Розфарбування неможливе")
+    else:
+        result_with_named_colors = []
+        for digit in result:
+            result_with_named_colors.append(DIGIT_TO_COLOR[digit])
+        validation = is_valid(colors, result, indexed_edges)
+        if validation:
+            print("Можливість розфарбування перевірено ✓")
+        else:
+            print("Помилка: алгоритм повернув некоректне розфарбування")
+        print_colors("Нові кольори:", vertex_ids, result_with_named_colors)
 
+
+def print_colors(title, vertex_ids, colors_names):
+    print(title)
+    for vertex, color in zip(vertex_ids, colors_names):
+        print(f"{vertex} -> {color}")
 def main():
     print_banner()
     
@@ -30,6 +50,7 @@ def main():
     parser.add_argument("path")
     parser.add_argument("--mode", default="color", choices=["color", "check", "visualize", "animate"])
     parser.add_argument("--algo", default="backtracking", choices=ALGORITHMS)
+
     args = parser.parse_args()
 
     vertices, edges, colors_names = menu(args.path)
@@ -41,33 +62,45 @@ def main():
         print("Помилка:", error)
         return
     n = len(vertex_ids)
-
-
-
-    print("Кількість вершин:", n)
-    print("Початкові кольори:", colors_names)
+    start_colors = []
+    for color in colors:
+        start_colors.append(DIGIT_TO_COLOR[color])
+    print_colors("Початкові кольори:", vertex_ids, start_colors)
 
     if args.mode == "color":
-        try:
-            result, calls = ALGORITHMS[args.algo](n, adj, colors)
-        except NotImplementedError:
-            print("Алгоритм ще не реалізований")
-            return
+        result, calls = ALGORITHMS[args.algo](n, adj, colors)
+        print_result(result, colors, indexed_edges, vertex_ids, args.algo)
+        print("Кількість кроків:", calls)
+    elif args.mode == "animate":
+        if args.algo != "backtracking":
+            print("Анімація доступна лише для backtracking, в анімації буде використовуватися тільки він")
+        frames = []
+        result, calls = backtracking(n, adj, colors, frames=frames)
 
-        if result is None:
-            print("Розфарбування неможливе")
+        print_result(result, colors, indexed_edges, vertex_ids, "backtracking")
+        print("Кількість кроків:", calls)
+        animating_graph = animate_coloring(vertex_ids, edges, frames)
+        plt.show()
+    elif args.mode == "visualize":
+        result, calls = ALGORITHMS[args.algo](n, adj, colors)
+        print_result(result, colors, indexed_edges, vertex_ids, args.algo)
+        print("Кількість кроків:", calls)
+        draw_graph(vertex_ids, indexed_edges, colors, title="До перефарбування")
+        
+        if result is not None:
+            draw_graph(vertex_ids, indexed_edges, result, title="Після перефарбування")
+    elif args.mode == "check":
+        bad_edges = []
+        for u, v in indexed_edges:
+            if colors[u] == colors[v]:
+                bad_edges.append([u, v])
+        if not bad_edges:
+            print("Початкове розфарбування правильне ✓")
         else:
-            result_with_named_colors = []
-            for digit in result:
-                result_with_named_colors.append(DIGIT_TO_COLOR[digit])
-            validation = is_valid(colors, result, indexed_edges)
-            if validation:
-                print("Можливість розфарбування перевірено ✓")
-            else:
-                print("Помилка: алгоритм повернув некоректне розфарбування")
-            print("Кольори:", result_with_named_colors)
-    else:
-        print("Режим ще не реалізован")
+            print("Початкове розфарбування неправильне ✗")
+            for u, v in bad_edges:
+                print(f"{vertex_ids[u]} - {vertex_ids[v]}: обидві {DIGIT_TO_COLOR[colors[u]]}")
+
 
 
 if __name__ == "__main__":
