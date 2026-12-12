@@ -43,7 +43,8 @@ def bfs_components(n: int, adj: list[list[int]]) -> list[list[int]]:
 
 
 def backtracking(
-    n: int, adj: list[list[int]], colors: list[int]
+    n: int, adj: list[list[int]], colors: list[int], *,
+    frames: list[list[int]] | None = None,
 ) -> tuple[list[int] | None, int]:
     """Бектрекінг + forward checking + компоненти зв'язності.
 
@@ -80,6 +81,8 @@ def backtracking(
 
     avail = [[c for c in range(3) if c != colors[v]] for v in range(n)]
     result = [-1] * n
+    if frames is not None:
+        frames.append(result.copy())
     calls = 0
 
     def remove_from_neighbors(v: int, c: int, changes: list[tuple[int, int]]) -> bool:
@@ -108,11 +111,15 @@ def backtracking(
         v = order[i]
         for c in list(avail[v]):
             result[v] = c
+            if frames is not None:
+                frames.append(result.copy())
             changes = []
             if remove_from_neighbors(v, c, changes) and solve(order, i + 1):
                 return True
             undo(changes)
             result[v] = -1          # відкат кольору вершини
+            if frames is not None:
+                frames.append(result.copy())
         return False
 
     for order in bfs_components(n, adj):

@@ -1,9 +1,9 @@
 from input.reading_file import reading_file, get_choice
 from coloring import backtracking, greedy, brute_force, is_valid
-
+from animation import animate_coloring
 
 import argparse
-
+import matplotlib.pyplot as plt
 
 COLOR_TO_DIGIT = {"red": 0, "green": 1, "blue": 2}
 DIGIT_TO_COLOR = {0: "red", 1: "green", 2: "blue"}
@@ -11,7 +11,7 @@ DIGIT_TO_COLOR = {0: "red", 1: "green", 2: "blue"}
 
 def menu():
     colors = []
-    vertices, edges, colors_names = reading_file() 
+    vertices, edges, colors_names = reading_file()
     choice_name = get_choice()
     for color in colors_names:
         colors.append(COLOR_TO_DIGIT[color])
@@ -56,7 +56,11 @@ def main():
     print("Початкові кольори:", colors_names)
     print("Обраний режим:", choice_name)
 
-    result, calls = backtracking(n, adj, colors)
+    frames = None
+    if choice_name == "animate":
+        frames = [colors.copy()]
+
+    result, calls = backtracking(n, adj, colors, frames=frames)
 
     if result is None:
         print("Розфарбування неможливе")
@@ -71,6 +75,9 @@ def main():
             print("Помилка: алгоритм повернув некоректне розфарбування")
         print("Кольори:", result_with_named_colors)
 
+    if frames is not None:
+        movie = animate_coloring(vertices, edges, frames)
+        plt.show()
 
 if __name__ == "__main__":
     main()
