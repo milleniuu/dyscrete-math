@@ -34,9 +34,21 @@ def reading_file(path):
         if path.lower() == "quit":
             sys.exit("Вихід з програми.")
 
-    vertices = data["vertices"]
-    edges = data["edges"]
-    colors = data["colors"]
+    if not isinstance(data, dict):
+        raise ValueError("JSON-файл має містити об’єкт графа.")
+
+    try:
+        vertices = data["vertices"]
+        edges = data["edges"]
+        colors = data["colors"]
+    except KeyError as error:
+        raise ValueError(
+            f"У JSON-файлі відсутнє обов'язкове поле {error.args[0]!r}."
+        ) from None
+
+    if not isinstance(vertices, list) or not isinstance(edges, list):
+        raise ValueError("Поля vertices і edges мають бути списками.")
+
     print(f"Ваш граф містить {len(vertices)} вершин та {len(edges)} ребер.")
     return vertices, edges, colors
 

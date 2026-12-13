@@ -63,10 +63,9 @@ def main():
     parser.add_argument("--algo", default="backtracking", choices=ALGORITHMS)
     args = parser.parse_args()
 
-    vertices, edges, colors_names = menu(args.path)
-
     try:
-        vertex_ids, adj, indexed_edges, colors= prepare_graph(vertices, edges, colors_names)
+        vertices, edges, colors_names = menu(args.path)
+        vertex_ids, adj, indexed_edges, colors = prepare_graph(vertices, edges, colors_names)
     except ValueError as error:
         print("Помилка:", error)
         return
@@ -90,8 +89,9 @@ def main():
 
         print_result(result, colors, indexed_edges, vertex_ids, "backtracking")
         print("Кількість кроків:", calls)
-        animating_graph = animate_coloring(vertex_ids, edges, frames)
-        plt.show()
+        if frames:
+            animating_graph = animate_coloring(vertex_ids, edges, frames)
+            plt.show()
     elif args.mode == "visualize":
         result, calls = ALGORITHMS[args.algo](n, adj, colors)
 
