@@ -27,7 +27,7 @@ import random
 import statistics
 import time
 
-from recoloring import ALGORITHMS, is_valid
+from coloring import ALGORITHMS, is_valid
 
 ORDER = ["greedy", "backtracking", "brute"]
 BRUTE_MAX_N = 20 
