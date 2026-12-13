@@ -131,7 +131,7 @@ Forward checking. Після вибору кольору для вершини �
 <img width="500" height="400" alt="image" src="https://github.com/user-attachments/assets/48d5d047-9073-4fd5-b8e2-b95cee10fc63" />
 - Динамічна (--mode animate): кожен кадр — один крок бектрекінгу. Сірим позначено ще не пофарбовані вершини. Видно, як алгоритм пробує колір і, натрапивши на суперечність, повертає вершину в сірий.
 
-https://github.com/user-attachments/assets/ca3ade63-ff7c-403c-8356-d2c82b940b87
+https://github.com/user-attachments/assets/35b819e5-ea42-4935-a026-f4cc0249d4ce
 
 Тестування
 Доктести у coloring.py і input/graph.py.
