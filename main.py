@@ -9,6 +9,48 @@ from coloring import is_valid, ALGORITHMS, backtracking
 from animation import animate_coloring
 
 
+def create_parser():
+    """Створює парсер аргументів командного рядка з довідкою."""
+    parser = argparse.ArgumentParser(
+        description="Перефарбування графу в три кольори (red, green, blue): "
+                    "кожна вершина змінює колір, а суміжні вершини "
+                    "отримують різні кольори.",
+        epilog=(
+            "приклади:\n"
+            "  python main.py examples/square.json\n"
+            "  python main.py examples/square.json --algo greedy\n"
+            "  python main.py examples/square.json --mode check\n"
+            "  python main.py examples/square.json --mode visualize\n"
+            "  python main.py examples/wrong_triangle.json --mode animate"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "path",
+        help="шлях до JSON-файлу з графом (поля vertices, edges, colors)",
+    )
+    parser.add_argument(
+        "--mode",
+        default="color",
+        choices=["color", "check", "visualize", "animate"],
+        help="color - знайти перефарбування; "
+             "check - перевірити початкове розфарбування; "
+             "visualize - намалювати граф до і після; "
+             "animate - покрокова анімація бектрекінгу "
+             "(за замовчуванням: color)",
+    )
+    parser.add_argument(
+        "--algo",
+        default="backtracking",
+        choices=ALGORITHMS,
+        help="алгоритм розфарбування: backtracking - перебір з поверненням; "
+             "greedy - жадібний (швидкий, але може не знайти розв'язок); "
+             "brute - повний перебір (лише для малих графів) "
+             "(за замовчуванням: backtracking)",
+    )
+    return parser
+
+
 def print_banner():
     """Виводить назву програми та доступні режими."""
     print("="*20)
@@ -16,7 +58,9 @@ def print_banner():
     print("*"*20)
     print("ДОСТУПНІ РЕЖИМИ")
     print()
-    print("1. color\n2. check\n3. visualize\n4. animate")
+    print("- color\n- check\n- visualize\n- animate")
+    print()
+    print("Вибір режиму: --mode <назва>")
     print("="*20)
 
 
@@ -54,14 +98,8 @@ def print_colors(title, vertex_ids, colors_names):
 
 def main():
     """Обробляє аргументи командного рядка, готує граф і запускає вибраний режим."""
+    args = create_parser().parse_args()
     print_banner()
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("path")
-    parser.add_argument("--mode", default="color", \
-                        choices=["color", "check", "visualize", "animate"])
-    parser.add_argument("--algo", default="backtracking", choices=ALGORITHMS)
-    args = parser.parse_args()
 
     try:
         vertices, edges, colors_names = menu(args.path)
