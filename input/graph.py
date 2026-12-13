@@ -21,7 +21,8 @@ DIGIT_TO_COLOR = {
 
 
 def validate_vertex_id(vertex_id):
-    """Перевіряє і повертає цілий або непорожній рядковий ID вершини.
+    """
+    Перевіряє і повертає ID вершини.
 
     >>> validate_vertex_id(7)
     7
@@ -50,7 +51,8 @@ def validate_vertex_id(vertex_id):
 
 
 def build_graph(vertices, edges):
-    """Створює список суміжності та список індексованих ребер.
+    """
+    Створює список суміжності та список ребер.
 
     >>> build_graph([7, "a", "b"], [[7, "a"], ["a", 7]])
     ([7, 'a', 'b'], [[1], [0], []], [(0, 1)])
@@ -82,15 +84,11 @@ def build_graph(vertices, edges):
             raise ValueError(f"Повторюється ID вершини: {vertex_id}.")
         id_to_index[vertex_id] = len(vertex_ids)
         vertex_ids.append(vertex_id)
-
     n = len(vertex_ids)
-
     adj = [[] for _ in range(n)]
     indexed_edges = []
     seen_edges = set()
-
     for edge in edges:
-
         if not isinstance(edge, (list, tuple)) or len(edge) != 2:
             raise ValueError(f"Некоректне ребро: {edge}.")
         u_id = validate_vertex_id(edge[0])
@@ -111,7 +109,8 @@ def build_graph(vertices, edges):
 
 
 def convert_colors(color_names):
-    """Перетворює назви кольорів на їхні числові коди.
+    """
+    Перетворює назви кольорів на їхні числові коди.
 
     >>> convert_colors([" RED ", "Green", "blue"])
     [0, 1, 2]
@@ -137,14 +136,13 @@ def convert_colors(color_names):
         color = color.strip().lower()
         if color not in COLOR_TO_DIGIT:
             raise ValueError(f"Невідомий колір: {color}.")
-
         colors.append(COLOR_TO_DIGIT[color])
-
     return colors
 
 
 def prepare_graph(vertices, edges, color_names):
-    """Готує список вершин, суміжність, індексовані ребра та кольори.
+    """
+    Готує список вершин, суміжність, ребра та кольори.
 
     >>> prepare_graph(["b", "a"], [["a", "b"]], ["Blue", " red "])
     (['b', 'a'], [[1], [0]], [(1, 0)], [2, 0])
@@ -166,7 +164,7 @@ def draw_graph(vertex_ids, edges, colors,
                title="Початковий граф",
                save_path=None, show=True):
     """
-    Візуалізує граф із початковими кольорами вершин.
+    Візуалізує граф із кольорами вершин.
 
     >>> draw_graph(["a", "b"], [(0, 1)], [0, 1], show=False)
     >>> draw_graph(["a"], [], [], show=False)
@@ -189,18 +187,13 @@ def draw_graph(vertex_ids, edges, colors,
     for u, v in edges:
         if not (0 <= u < len(vertex_ids) and 0 <= v < len(vertex_ids)):
             raise ValueError("Ребро містить некоректний індекс вершини.")
-
         graph.add_edge(vertex_ids[u], vertex_ids[v])
     node_colors = []
-
     for color in colors:
         if color not in DIGIT_TO_COLOR:
             raise ValueError(f"Некоректний код кольору: {color}.")
-
         node_colors.append(DIGIT_TO_COLOR[color])
-
     fig, ax = plt.subplots(figsize=(9, 6))
-
     if graph.number_of_nodes() > 0:
         positions = nx.spring_layout(graph, seed=42)
 
@@ -218,13 +211,10 @@ def draw_graph(vertex_ids, edges, colors,
 
     ax.set_title(title)
     ax.axis("off")
-
     if save_path is not None:
         fig.savefig(save_path, bbox_inches="tight")
-
     if show:
         plt.show()
-
     plt.close(fig)
 
 
