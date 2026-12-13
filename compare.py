@@ -1,10 +1,10 @@
 """Порівняння алгоритмів перефарбування графа: greedy, backtracking, brute.
 
 Запуск:
-    python compare.py                 # усі експерименти, стандартні параметри
-    python compare.py --trials 50     # більше графів на кожну точку
-    python compare.py --seed 7        # інше зерно генератора
-    python compare.py --csv out.csv   # додатково зберегти сирі результати
+    python compare.py                
+    python compare.py --trials 50    
+    python compare.py --seed 7        
+    python compare.py --csv out.csv   
 
 Експерименти:
     1. Якість відповідей на малих графах (n <= 12), де brute_force дає
@@ -142,7 +142,7 @@ def experiment_density(rng, trials, log) -> None:
 def run_with_timeout(pool, timeout, name, n, adj, edges, colors):
     """Запустити алгоритм в окремому процесі (pool) з лімітом часу.
 
-    Бектрекінг і повний перебір у гіршому випадку експоненційні, тож на
+    Бектрекінг і повний перебір у гіршому випадку на
     великих графах вони можуть працювати годинами. Звичайний виклик функції
     перервати не можна, а процес - можна: якщо алгоритм не вклався в
     timeout секунд, процес вбивається і створюється новий.
@@ -197,7 +197,7 @@ def scaling_table(title, sizes, deg, rng, trials, pool, timeout, log, tag):
 
 
 def experiment_scaling(rng, trials, log, timeout) -> None:
-    """Зростання n: щільні ("складні") і розріджені графи."""
+    """Зростання n: щільні і розріджені графи."""
     pool = multiprocessing.Pool(1)     
     try:
         pool = scaling_table(
