@@ -27,7 +27,9 @@ JSON файл із графом, розфарбування якого потр�
 ---
  
 ## Встановлення
- 
+
+Потрібен Python 3.10 або новіший
+
 ```bash
 git clone https://github.com/milleniuu/dyscrete-math.git
 cd dyscrete-math
@@ -365,11 +367,5 @@ python -m doctest animation.py
 ---
  
 ## Фідбек викладачам та асистентам
- 
 
- 
 ---
- 
- 
-Проєкт завершено.
- 
