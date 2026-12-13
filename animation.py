@@ -20,6 +20,24 @@ def animate_coloring(
     0 — червоний, 1 — зелений, 2 — синій, -1 — колір ще не призначено.
     Якщо positions не передано, вершини розміщуються у два ряди.
     Збережіть повернений об'єкт і викличте plt.show(), щоб відкрити вікно.
+
+    >>> movie = animate_coloring(["a"], [], [[-1], [1]])
+    >>> list(movie.new_frame_seq())
+    [0, 1]
+    >>> plt.gcf().canvas.draw()
+    >>> plt.close()
+    >>> animate_coloring(["a"], [], [])
+    Traceback (most recent call last):
+    ...
+    ValueError: Потрібен хоча б один кадр.
+    >>> animate_coloring(["a", "b"], [("a", "b")], [[0]])
+    Traceback (most recent call last):
+    ...
+    ValueError: Кожен кадр має містити по одному кольору на вершину.
+    >>> animate_coloring(["a"], [], [[3]])
+    Traceback (most recent call last):
+    ...
+    ValueError: Коди кольорів у кадрах мають бути -1, 0, 1 або 2.
     """
     if not frames:
         raise ValueError("Потрібен хоча б один кадр.")
@@ -67,3 +85,8 @@ def animate_coloring(
         axes.set_title(f"Перефарбування графа · кадр {frame_index + 1} із {len(frames)}")
 
     return FuncAnimation(figure, update, frames=len(frames), interval=interval, repeat=False)
+
+
+if __name__ == "__main__":
+    import doctest
+    print(doctest.testmod(verbose=False))

@@ -69,6 +69,17 @@ def backtracking(
     solve завершує першу компоненту, але друга компонента не має розв’язку.
     >>> backtracking(4, [[], [2, 3], [1, 3], [1, 2]], [0, 0, 0, 0])[0] is None
     True
+
+    Кадри зберігають проміжні стани, включно з відкатом кольору.
+    >>> triangle = [[1, 2], [0, 2], [0, 1]]
+    >>> frames = []
+    >>> result, _ = backtracking(3, triangle, [0, 1, 2], frames=frames)
+    >>> frames[0]
+    [-1, -1, -1]
+    >>> frames[2:4]
+    [[1, 0, -1], [1, -1, -1]]
+    >>> frames[-1] == result
+    True
     """
     # Петля v-v: кінці завжди одного кольору, розв'язку немає.
     for v in range(n):
@@ -262,4 +273,4 @@ ALGORITHMS = {
 
 if __name__ == "__main__":
     import doctest
-    doctest.testmod(verbose=False)
+    print(doctest.testmod(verbose=False))

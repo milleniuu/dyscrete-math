@@ -1,6 +1,12 @@
+"""Підготовка та статична візуалізація неорієнтованого графа.
+
+Модуль перевіряє вершини, ребра й початкові кольори, будує список
+суміжності та малює граф із переданими кольорами.
+"""
 
 import networkx as nx
 import matplotlib.pyplot as plt
+
 COLOR_TO_DIGIT = {
     "red": 0,
     "green": 1,
@@ -12,7 +18,28 @@ DIGIT_TO_COLOR = {
     1: "green",
     2: "blue"
 }
+
+
 def validate_vertex_id(vertex_id):
+    """Перевіряє і повертає цілий або непорожній рядковий ID вершини.
+
+    >>> validate_vertex_id(7)
+    7
+    >>> validate_vertex_id("a")
+    'a'
+    >>> validate_vertex_id(True)
+    Traceback (most recent call last):
+    ...
+    ValueError: ID вершини не може бути логічним значенням.
+    >>> validate_vertex_id(" ")
+    Traceback (most recent call last):
+    ...
+    ValueError: ID вершини не може бути порожнім.
+    >>> validate_vertex_id(1.5)
+    Traceback (most recent call last):
+    ...
+    ValueError: Некоректний ID вершини: 1.5.
+    """
     if isinstance(vertex_id, bool):
         raise ValueError("ID вершини не може бути логічним значенням.")
     if not isinstance(vertex_id, (int, str)):
@@ -23,8 +50,25 @@ def validate_vertex_id(vertex_id):
 
 
 def build_graph(vertices, edges):
-    """Створює список суміжності та список індексованих ребер."""
+    """Створює список суміжності та список індексованих ребер.
 
+    >>> build_graph([7, "a", "b"], [[7, "a"], ["a", 7]])
+    ([7, 'a', 'b'], [[1], [0], []], [(0, 1)])
+    >>> build_graph([7], [[7, 7]])
+    ([7], [[0]], [(0, 0)])
+    >>> build_graph(["a", "a"], [])
+    Traceback (most recent call last):
+    ...
+    ValueError: Повторюється ID вершини: a.
+    >>> build_graph(["a"], [["a", "b"]])
+    Traceback (most recent call last):
+    ...
+    ValueError: Ребро ['a', 'b'] містить невідому вершину.
+    >>> build_graph(["a"], [["a"]])
+    Traceback (most recent call last):
+    ...
+    ValueError: Некоректне ребро: ['a'].
+    """
     if not isinstance(vertices, list):
         raise ValueError("Список вершин має бути списком.")
     if not isinstance(edges, list):
@@ -67,6 +111,23 @@ def build_graph(vertices, edges):
 
 
 def convert_colors(color_names):
+    """Перетворює назви кольорів на їхні числові коди.
+
+    >>> convert_colors([" RED ", "Green", "blue"])
+    [0, 1, 2]
+    >>> convert_colors("red")
+    Traceback (most recent call last):
+    ...
+    ValueError: Початкові кольори мають бути списком.
+    >>> convert_colors([0])
+    Traceback (most recent call last):
+    ...
+    ValueError: Назва кольору має бути рядком.
+    >>> convert_colors(["yellow"])
+    Traceback (most recent call last):
+    ...
+    ValueError: Невідомий колір: yellow.
+    """
     if not isinstance(color_names, list):
         raise ValueError("Початкові кольори мають бути списком.")
     colors = []
@@ -80,7 +141,18 @@ def convert_colors(color_names):
         colors.append(COLOR_TO_DIGIT[color])
 
     return colors
+
+
 def prepare_graph(vertices, edges, color_names):
+    """Готує список вершин, суміжність, індексовані ребра та кольори.
+
+    >>> prepare_graph(["b", "a"], [["a", "b"]], ["Blue", " red "])
+    (['b', 'a'], [[1], [0]], [(1, 0)], [2, 0])
+    >>> prepare_graph(["a", "b"], [], ["red"])
+    Traceback (most recent call last):
+    ...
+    ValueError: Кількість кольорів має відповідати кількості вершин.
+    """
     vertex_ids, adj, indexed_edges = build_graph(vertices, edges)
     colors = convert_colors(color_names)
     if len(colors) != len(vertex_ids):
@@ -95,8 +167,21 @@ def draw_graph(vertex_ids, edges, colors,
                save_path=None, show=True):
     """
     Візуалізує граф із початковими кольорами вершин.
-    """
 
+    >>> draw_graph(["a", "b"], [(0, 1)], [0, 1], show=False)
+    >>> draw_graph(["a"], [], [], show=False)
+    Traceback (most recent call last):
+    ...
+    ValueError: Кількість кольорів має відповідати кількості вершин.
+    >>> draw_graph(["a"], [(0, 1)], [0], show=False)
+    Traceback (most recent call last):
+    ...
+    ValueError: Ребро містить некоректний індекс вершини.
+    >>> draw_graph(["a"], [], [3], show=False)
+    Traceback (most recent call last):
+    ...
+    ValueError: Некоректний код кольору: 3.
+    """
     if len(vertex_ids) != len(colors):
         raise ValueError("Кількість кольорів має відповідати кількості вершин.")
     graph = nx.Graph()
@@ -141,3 +226,8 @@ def draw_graph(vertex_ids, edges, colors,
         plt.show()
 
     plt.close(fig)
+
+
+if __name__ == "__main__":
+    import doctest
+    print(doctest.testmod(verbose=False))

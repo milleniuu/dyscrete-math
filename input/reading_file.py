@@ -1,8 +1,23 @@
+"""Зчитування графа з JSON-файлу.
+
+Модуль зчитує вершини, ребра й початкові кольори. Якщо файл не знайдено,
+шлях веде до папки або JSON некоректний, програма просить ввести інший
+шлях або quit для виходу.
+"""
+
 import json
 import sys
 
 
 def reading_file(path):
+    """Зчитує з JSON вершини, ребра і початкові кольори графа.
+
+    >>> from pathlib import Path
+    >>> project_root = Path(__file__).resolve().parent.parent
+    >>> reading_file(project_root / "examples" / "right_triangle.json")
+    Ваш граф містить 3 вершин та 3 ребер.
+    (['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['a', 'c']], ['red', 'green', 'blue'])
+    """
     while True:
         try:
             with open(path, "r", encoding="utf-8") as file:
@@ -24,3 +39,8 @@ def reading_file(path):
     colors = data["colors"]
     print(f"Ваш граф містить {len(vertices)} вершин та {len(edges)} ребер.")
     return vertices, edges, colors
+
+
+if __name__ == "__main__":
+    import doctest
+    print(doctest.testmod(verbose=False))

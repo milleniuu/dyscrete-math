@@ -1,14 +1,16 @@
-from input.reading_file import reading_file
-from coloring import is_valid, ALGORITHMS, backtracking
-from animation import animate_coloring
-from input.graph import prepare_graph, draw_graph, DIGIT_TO_COLOR
-
+"""Командний інтерфейс програми перефарбування графа."""
 
 import argparse
 import matplotlib.pyplot as plt
 
+from input.reading_file import reading_file
+from input.graph import prepare_graph, draw_graph, DIGIT_TO_COLOR
+from coloring import is_valid, ALGORITHMS, backtracking
+from animation import animate_coloring
+
 
 def print_banner():
+    """Виводить назву програми та доступні режими."""
     print("="*20)
     print("РОЗФАРБУВАННЯ ГРАФУ")
     print("*"*20)
@@ -19,11 +21,13 @@ def print_banner():
 
 
 def menu(path):
-    vertices, edges, colors_names = reading_file(path) 
+    """Зчитує з JSON вершини, ребра й початкові кольори."""
+    vertices, edges, colors_names = reading_file(path)
     return vertices, edges, colors_names
 
 
 def print_result(result, colors, indexed_edges, vertex_ids, algo):
+    """Перевіряє і виводить перефарбування або повідомляє, що розв’язку не знайдено."""
     if result is None:
         if algo == "greedy":
             print("Жадібний алгоритм не знайшов розв'язку")
@@ -42,17 +46,20 @@ def print_result(result, colors, indexed_edges, vertex_ids, algo):
 
 
 def print_colors(title, vertex_ids, colors_names):
+    """Виводить заголовок і колір кожної вершини."""
     print(title)
     for vertex, color in zip(vertex_ids, colors_names):
         print(f"{vertex} -> {color}")
 
 
 def main():
+    """Обробляє аргументи командного рядка, готує граф і запускає вибраний режим."""
     print_banner()
-    
+
     parser = argparse.ArgumentParser()
     parser.add_argument("path")
-    parser.add_argument("--mode", default="color", choices=["color", "check", "visualize", "animate"])
+    parser.add_argument("--mode", default="color", \
+                        choices=["color", "check", "visualize", "animate"])
     parser.add_argument("--algo", default="backtracking", choices=ALGORITHMS)
     args = parser.parse_args()
 
@@ -91,7 +98,7 @@ def main():
         print_result(result, colors, indexed_edges, vertex_ids, args.algo)
         print("Кількість кроків:", calls)
         draw_graph(vertex_ids, indexed_edges, colors, title="До перефарбування")
-        
+
         if result is not None:
             draw_graph(vertex_ids, indexed_edges, result, title="Після перефарбування")
     elif args.mode == "check":

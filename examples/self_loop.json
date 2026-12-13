@@ -1,0 +1,5 @@
+{
+    "vertices": ["a"],
+    "edges": [["a", "a"]],
+    "colors": ["red"]
+}
