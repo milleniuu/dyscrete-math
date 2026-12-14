@@ -15,7 +15,7 @@ import sys
 from collections import deque
 
 
-# ---------------------------------------------------------------- ГОТОВО
+
 def bfs_components(n: int, adj: list[list[int]]) -> list[list[int]]:
     """Компоненти зв'язності; кожна компонента - вершини в порядку BFS.
 
@@ -87,7 +87,7 @@ def backtracking(
             return None, 0
 
     # Глибина рекурсії = розмір компоненти, тож піднімаємо ліміт лише
-    # настільки, наскільки треба (10**6 може обвалити інтерпретатор).
+    # наскільки, скіко треба
     sys.setrecursionlimit(max(sys.getrecursionlimit(), n + 100))
 
     avail = [[c for c in range(3) if c != colors[v]] for v in range(n)]
@@ -139,7 +139,7 @@ def backtracking(
     return result, calls
 
 
-# ------------------------------------------------- Людина 4 / Людина 1
+
 def is_valid(
     colors: list[int],
     result: list[int] | tuple[int, ...] | None,
